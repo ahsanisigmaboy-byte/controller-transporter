@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controller Transporter</title>
+  <!-- Font: Lexend (judul/isi) & Oswald (tombol samping). Ada fallback jika offline -->
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Ikon SVG yang dipakai ulang: bola (logo & tombol Stop) dan robot virtual -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ball" viewBox="0 0 100 100">
+    <path d="M3 50a47 47 0 0 1 94 0z" fill="#ff1a1a"/>
+    <path d="M3 50a47 47 0 0 0 94 0z" fill="#f2f2fa"/>
+    <circle cx="50" cy="50" r="47" fill="none" stroke="#1d1d1d" stroke-width="5"/>
+    <path d="M3 50h94" stroke="#1d1d1d" stroke-width="6"/>
+    <circle cx="50" cy="50" r="19" fill="#f2f2fa" stroke="#1d1d1d" stroke-width="5"/>
+  </symbol>
+  <symbol id="robot" viewBox="0 0 60 70">
+    <rect x="16" y="40" width="9" height="26" rx="4.5" fill="#f4562a"/>
+    <rect x="35" y="40" width="9" height="26" rx="4.5" fill="#f4562a"/>
+    <rect x="2" y="16" width="10" height="14" rx="5" fill="#4b35c4"/>
+    <rect x="48" y="16" width="10" height="14" rx="5" fill="#4b35c4"/>
+    <rect x="8" y="4" width="44" height="38" rx="13" fill="#4b35c4"/>
+    <circle cx="22" cy="23" r="4.5" fill="#fff"/><circle cx="38" cy="23" r="4.5" fill="#fff"/>
+  </symbol>
+</svg>
+
+<!-- data-screen: login | control   •   data-bt: disconnected | connecting | connected | error -->
+<main class="controller" id="app" data-screen="login" data-bt="disconnected">
+
+  <!-- ===== PANEL KIRI: lampu status + D-pad ===== -->
+  <aside class="panel panel-left">
+    <div class="led" id="led" title="Lampu status Bluetooth"></div>
+    <div class="dpad" role="group" aria-label="Kontrol arah">
+      <button class="dpad-btn up"    data-cmd="F" aria-label="Forward (W)">&uarr;</button>
+      <button class="dpad-btn left"  data-cmd="L" aria-label="Left (A)">&larr;</button>
+      <button class="dpad-btn right" data-cmd="R" aria-label="Right (D)">&rarr;</button>
+      <button class="dpad-btn down"  data-cmd="B" aria-label="Backward (S)">&darr;</button>
+    </div>
+  </aside>
+
+  <!-- ===== BAGIAN TENGAH ===== -->
+  <section class="center">
+    <header class="topbar">
+      <svg class="logo"><use href="#ball"/></svg>
+      <h1>Controller Transporter</h1>
+      <!-- Indikator status koneksi (hanya tampil setelah login) -->
+      <div class="chip" id="statusChip" hidden><i class="dot"></i><span>Disconnected</span></div>
+    </header>
+
+    <!-- LAYAR 1: Login (LOG IN.png & Layar login.png) -->
+    <section class="screen screen-login" id="screen-login">
+      <form class="card login-card" id="loginForm" autocomplete="off" novalidate>
+        <h2>Account Access</h2>
+        <p class="sub">Input your PIN</p>
+        <label for="pin">Operator Pin</label>
+        <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="&bull;&bull;&bull;&bull;&bull;" aria-describedby="pinError">
+        <p class="form-error" id="pinError" role="alert"></p>
+        <button class="btn-login" type="submit">Log in</button>
+        <p class="signup">Not have account?, <a href="#" id="signupLink">Sign up here</a></p>
+        <p class="pin-hint">PIN demo: <b>12345</b></p>
+      </form>
+    </section>
+
+    <!-- LAYAR 2: Kontrol (Home.png = belum terhubung, Layar.png = terhubung) -->
+    <section class="screen screen-control" id="screen-control" hidden>
+      <div class="card control-card">
+        <div class="live">
+          <span class="pill pill-live">&#9678; Live view</span>
+          <div class="arena" id="arena">
+            <svg class="robot" id="robot"><use href="#robot"/></svg>
+          </div>
+          <span class="pill pill-status">Status : <b id="statusText">OFF</b> <i class="dot"></i></span>
+        </div>
+
+        <div class="info">
+          <h3 class="info-title"><svg><use href="#robot"/></svg>Virtual Robot</h3>
+          <h3 class="info-title"><svg><use href="#ball"/></svg>Last command</h3>
+          <!-- Informasi perintah terakhir -->
+          <div class="last" id="lastCmd">S - Stop</div>
+          <p class="last-meta" id="lastMeta">Belum ada perintah dikirim</p>
+          <!-- Riwayat perintah (maks. 8) -->
+          <h4>&#9776; Earlier command</h4>
+          <div class="history-box">
+            <ul id="history"></ul>
+            <p class="bt-note" id="btNote">Bluetooth not connected</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol koneksi -->
+      <div class="actions">
+        <button class="btn btn-connect" id="btnConnect"><span class="ico">&#5765;</span>Connect Bluetooth</button>
+        <button class="btn btn-reconnect" id="btnReconnect"><span class="ico">&#9654;</span>Reconnect</button>
+        <button class="btn btn-disconnect" id="btnDisconnect" disabled><span class="ico">&#10005;</span>Disconnect</button>
+      </div>
+      <!-- Mode simulasi (untuk uji tanpa micro:bit / rekam demo) -->
+      <div class="sim-row">
+        <label><input type="checkbox" id="simToggle"> Mode Simulasi</label>
+        <button class="link-btn" id="simDrop" hidden>Simulasikan koneksi putus</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- ===== PANEL KANAN: Log out, Grip/Release, Stop ===== -->
+  <aside class="panel panel-right">
+    <button class="pill-btn logout" id="logoutBtn">LOG OUT</button>
+    <div class="claw">
+      <button class="pill-btn grip" data-cmd="G" aria-label="Grip"><span>GRIP</span></button>
+      <button class="pill-btn release" data-cmd="U" aria-label="Release"><span>RELEASE</span></button>
+    </div>
+    <button class="stop-ball" data-cmd="S" aria-label="Stop (Spasi / X)">
+      <svg><use href="#ball"/></svg><span>Stop</span>
+    </button>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="bluetooth.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
