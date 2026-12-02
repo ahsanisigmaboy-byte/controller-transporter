@@ -1,0 +1,142 @@
+/* ===== style.css — Controller Transporter ===== */
+
+/* Warna & font (mengikuti desain Figma) */
+:root{
+  --bg:#212235; --blue:#4a90e2; --red:#ba1f2d; --card:#f0f1f8; --gray:#d9d9d9;
+  --ink:#111827; --ok:#34c759; --bad:#e11d2e; --warn:#f59e0b;
+  --st:var(--bad); /* warna status koneksi, berubah mengikuti data-bt */
+  --font:'Lexend','Segoe UI',system-ui,sans-serif;
+  --cond:'Oswald','Arial Narrow',Impact,sans-serif;
+}
+[data-bt="connecting"]{--st:var(--warn)}
+[data-bt="connected"]{--st:var(--ok)}
+
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);font-family:var(--font);color:var(--ink)}
+[hidden]{display:none!important}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+
+/* ===== Layout utama: panel kiri | tengah | panel kanan ===== */
+.controller{display:grid;grid-template-columns:minmax(150px,19%) 1fr minmax(150px,19%);height:100vh;height:100dvh;min-height:640px}
+.panel{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4% 6%;border-radius:44px;min-height:0}
+.panel-left{background:var(--blue)}
+.panel-right{background:var(--red)}
+/* Saat belum login, tombol samping hanya hiasan (sesuai desain login) */
+[data-screen="login"] .panel button{pointer-events:none}
+
+/* ===== Panel kiri ===== */
+.led{width:min(70%,26vh);aspect-ratio:1;border-radius:50%;transition:.3s;
+  background:linear-gradient(#f0003c,#a8001f);box-shadow:0 6px 16px #0004}
+[data-bt="connecting"] .led{background:linear-gradient(#ffd45c,#e08a00);animation:pulse .8s infinite alternate}
+[data-bt="connected"] .led{background:linear-gradient(#78ff62,#2fae3a);box-shadow:0 0 28px #5dff6a99}
+[data-bt="error"] .led{animation:pulse .5s 4 alternate}
+@keyframes pulse{to{opacity:.45}}
+
+.dpad{position:relative;width:min(100%,36vh);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,#b9d2ee,#9dbfe8);box-shadow:inset 0 0 0 3px #ffffff55}
+.dpad-btn{position:absolute;border:0;border-radius:999px;font-size:clamp(1.2rem,2.4vw,1.9rem);color:#222;
+  background:linear-gradient(#f0f6fd,#c6d9f1);box-shadow:0 3px 8px #0003;transition:.12s}
+.dpad-btn.up,.dpad-btn.down{width:22%;height:30%;left:39%}
+.dpad-btn.left,.dpad-btn.right{width:30%;height:22%;top:39%}
+.dpad-btn.up{top:6%}.dpad-btn.down{bottom:6%}.dpad-btn.left{left:4%}.dpad-btn.right{right:4%}
+.dpad-btn:active,.pressed{scale:.92;filter:brightness(.9)}
+
+/* ===== Panel kanan ===== */
+.pill-btn{border:0;font-family:var(--cond);font-weight:700;letter-spacing:.04em;color:#111;transition:.12s}
+.logout{padding:8px 22px;border-radius:999px;background:#ffffff55;font-size:1rem}
+.claw{position:relative;width:100%;height:clamp(90px,16vh,130px)}
+.claw .pill-btn{position:absolute;writing-mode:vertical-rl;width:38px;height:82px;border-radius:999px;font-size:1rem;display:grid;place-items:center}
+.grip{background:#ffd629;left:24%;top:22%;rotate:-20deg}
+.release{background:#ffffff55;left:54%;top:4%;rotate:-20deg}
+.pill-btn:active,.stop-ball:active{filter:brightness(.88)}
+.stop-ball{position:relative;width:100%;max-width:210px;aspect-ratio:1;border:0;background:none;filter:drop-shadow(0 6px 10px #0006)}
+.stop-ball svg{width:100%;height:100%}
+.stop-ball span{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:clamp(.95rem,1.7vw,1.4rem);color:#111}
+
+/* ===== Bagian tengah ===== */
+.center{display:flex;flex-direction:column;padding:1.8% 2.5%;min-height:0;min-width:0}
+.topbar{display:flex;align-items:center;gap:14px}
+.logo{width:clamp(40px,4.4vw,60px);aspect-ratio:1}
+h1{color:#fff;font-weight:600;font-size:clamp(1.3rem,2.4vw,2.2rem)}
+.chip{margin-left:auto;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#ffffff1c;color:#fff;font-size:.85rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--st);box-shadow:0 0 8px var(--st)}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+.card{background:var(--card);border-radius:34px}
+
+/* ===== Layar login ===== */
+.screen-login{justify-content:center;align-items:center}
+.login-card{width:min(100%,600px);padding:26px 10% 22px;text-align:center;background:#f6f6f6;border-radius:26px}
+.login-card h2{font-weight:500;font-size:clamp(2rem,4.2vw,3.3rem)}
+.sub{font-size:1.3rem;margin-bottom:26px}
+.login-card label{display:block;font-size:1.1rem;margin-bottom:8px}
+#pin{width:100%;height:62px;border:2px solid transparent;border-radius:14px;background:var(--gray);text-align:center;font:inherit;font-size:1.7rem;letter-spacing:.35em;outline:0}
+#pin:focus{border-color:#121a29}
+.form-error{min-height:1.5em;margin:8px 0;color:var(--bad);font-size:.95rem}
+.btn-login{width:100%;height:60px;border:0;border-radius:14px;background:#121a29;color:#fff;font-size:1.4rem}
+.btn-login:hover{filter:brightness(1.25)}
+.signup{margin-top:14px;font-size:.95rem}
+.signup a{color:inherit}
+.pin-hint{margin-top:16px;font-size:.85rem;color:#666}
+.shake{animation:shake .35s}
+@keyframes shake{25%{translate:-8px}75%{translate:8px}}
+
+/* ===== Layar kontrol ===== */
+.screen-control{margin-top:1.2%}
+.control-card{flex:1;min-height:0;display:grid;grid-template-columns:1fr minmax(250px,32%);gap:18px;padding:22px}
+.live{position:relative;border-radius:18px;overflow:hidden;min-height:240px;background:#e8ecf8;
+  background-image:linear-gradient(#cdd5ee 1px,transparent 1px),linear-gradient(90deg,#cdd5ee 1px,transparent 1px);background-size:10% 12.5%}
+.pill{position:absolute;left:14px;z-index:2;padding:5px 12px;border-radius:999px;background:#17544f;color:#fff;font-size:.72rem;display:flex;align-items:center;gap:6px}
+.pill-live{top:14px}.pill-status{bottom:14px}
+.arena{position:absolute;inset:0}
+.robot{position:absolute;left:50%;top:50%;width:clamp(44px,6.5vw,72px);aspect-ratio:60/70;translate:-50% -50%}
+.robot.moving{animation:bob .3s infinite alternate}
+@keyframes bob{from{rotate:-6deg}to{rotate:6deg}}
+
+.info{display:flex;flex-direction:column;min-height:0}
+.info-title{display:flex;align-items:center;gap:10px;font-size:clamp(1.1rem,2vw,1.6rem);font-weight:600;margin-bottom:10px}
+.info-title:first-child{padding-bottom:10px;border-bottom:1px solid #d6d8e6}
+.info-title svg{width:38px;height:38px}
+.last{display:grid;place-items:center;height:84px;border-radius:18px;background:var(--gray);font-weight:600;font-size:clamp(1.6rem,3vw,2.5rem)}
+.last-meta{margin:6px 0 10px;text-align:center;font-size:.78rem;color:#666}
+.info h4{font-size:.85rem;margin-bottom:6px}
+.history-box{flex:1;min-height:90px;display:flex;flex-direction:column;border-radius:18px;background:var(--gray);padding:10px 14px}
+#history{flex:1;overflow-y:auto;list-style:none;padding:0;font-size:.82rem}
+#history li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:2px 0}
+#history li:first-child{font-weight:600}
+#history .empty{display:block;color:#666}
+#history time{font-size:.72rem;color:#555;font-variant-numeric:tabular-nums}
+.tag{font-style:normal;font-size:.65rem;padding:1px 8px;border-radius:999px;background:#17544f;color:#fff}
+.tag.simulation{background:#c26a00}
+.bt-note{margin-top:6px;font-size:.82rem;color:var(--bad)}
+.bt-note.ok{color:#1c8a3a}
+.bt-note.blink{animation:pulse .3s 4 alternate}
+
+/* Tombol koneksi */
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;min-width:200px;height:64px;padding:0 24px;border:0;border-radius:16px;color:#fff;font-weight:500;font-size:1.05rem;transition:.15s}
+.btn .ico{font-size:1.6rem}
+.btn:hover:not(:disabled){filter:brightness(1.12)}
+.btn:disabled{opacity:.4}
+.btn-connect{background:#2f7be8}.btn-reconnect{background:#cc5500}.btn-disconnect{background:#4a4b60}
+.sim-row{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:10px;color:#c9cbe0;font-size:.85rem}
+.sim-row input{accent-color:#f59e0b}
+.link-btn{background:none;border:0;color:#ffb84d;text-decoration:underline;font-size:.85rem}
+
+/* Notifikasi singkat (toast) */
+.toast{position:fixed;top:16px;left:50%;translate:-50% -30px;max-width:min(92vw,520px);padding:12px 20px;border-radius:12px;
+  background:#111827;color:#fff;font-size:.92rem;border-left:6px solid #60a5fa;opacity:0;pointer-events:none;transition:.25s;z-index:10}
+.toast.show{opacity:1;translate:-50% 0}
+.toast.success{border-color:var(--ok)}.toast.warn{border-color:var(--warn)}.toast.error{border-color:var(--bad)}
+
+/* ===== Layar kecil (HP/tablet): panel pindah ke bawah ===== */
+@media (max-width:899px){
+  .controller{grid-template-columns:1fr 1fr;grid-template-areas:"c c" "l r";height:auto;min-height:100dvh;gap:8px;padding:8px}
+  .center{grid-area:c;padding:10px}.panel-left{grid-area:l}.panel-right{grid-area:r}
+  .panel{gap:18px;padding:18px 14px;border-radius:28px}
+  .led{width:56px}.dpad{width:min(100%,200px)}
+  .control-card{grid-template-columns:1fr;padding:14px}
+  .live{min-height:260px}.history-box{min-height:150px}
+  .btn{min-width:0;flex:1 1 150px}
+}
